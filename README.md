@@ -15,7 +15,51 @@ OrbTorrent extensions can't move or delete files yet, and they aren't told where
 ## Requirements
 
 - macOS with OrbTorrent installed
-- Node.js 18 or later. If you don't have it, install it with `brew install node`, or download it from [nodejs.org](https://nodejs.org).
+- Node.js 18 or later (see [Installing Node.js](#installing-nodejs) below)
+
+## Installing Node.js
+
+To see whether Node.js is already installed, open **Terminal** and run:
+
+```sh
+node --version
+```
+
+If it prints `v18` or higher (for example `v22.13.0`), skip to [Installation](#installation). If it prints `command not found` or a lower version, install Node.js using **one** of the options below.
+
+### Option A: the official installer (easiest)
+
+1. Go to [nodejs.org](https://nodejs.org) and download the **LTS** version for macOS (the `.pkg` file).
+2. Open the downloaded file and follow the installer's steps.
+3. Close Terminal, open it again, and run `node --version` to check.
+
+The installer puts Node.js in `/usr/local/bin`, which is a folder OrbTorrent looks in, so nothing else needs setting up.
+
+### Option B: Homebrew
+
+1. If you don't have [Homebrew](https://brew.sh) yet, install it by pasting this into Terminal:
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+   When it finishes, run the **Next steps** commands it prints. Those commands add Homebrew to your PATH.
+2. Install Node.js:
+   ```sh
+   brew install node
+   ```
+3. Run `node --version` to check.
+
+Homebrew puts Node.js in `/opt/homebrew/bin` on Apple silicon Macs or in `/usr/local/bin` on Intel Macs. OrbTorrent looks in both.
+
+### If you use nvm, fnm, asdf or Volta
+
+Version managers keep Node.js in your home folder, for example `~/.nvm`. OrbTorrent doesn't look there, so the script fails with `env: node: No such file or directory`. To fix this, make a link that OrbTorrent can find:
+
+```sh
+sudo mkdir -p /usr/local/bin
+sudo ln -sf "$(which node)" /usr/local/bin/node
+```
+
+Run these commands again whenever you switch to another Node.js version. If you'd rather not, change the first line of the script to the full path that `which node` prints, for example `#!/Users/you/.nvm/versions/node/v22.13.0/bin/node`.
 
 ## Installation
 
@@ -84,7 +128,7 @@ ORB_HASH=<info hash> ~/Scripts/move-or-remove-torrent.mjs
 |---|---|
 | Nothing happens and the log says `no .torrent file found` | The download came from a magnet link, so there's no `.torrent` file, or the file isn't in any of the `SOURCE_DIRS` folders. Check the folder list. |
 | The log says `skip ~/Downloads: operation not permitted` | macOS is blocking access to the folder. Allow OrbTorrent in **System Settings > Privacy & Security > Files and Folders**, or **Full Disk Access**. |
-| The log says `env: node: No such file or directory` | Node.js isn't installed, or it isn't in `/opt/homebrew/bin` or `/usr/local/bin`. Install it with Homebrew. |
+| The log says `env: node: No such file or directory` | Node.js isn't installed, or OrbTorrent can't find it. See [Installing Node.js](#installing-nodejs), including the note for nvm and other version managers. |
 | The log says `permission denied` | Run `chmod +x` on the script. |
 | The script never runs | OrbTorrent must be open when the download finishes. The script is also skipped if one of the download's checks failed. |
 | I already run another program when downloads finish | OrbTorrent runs only one program. Call this script from your existing one, for example by adding `~/Scripts/move-or-remove-torrent.mjs` to it. The environment variables are passed along. |
